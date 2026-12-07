@@ -118,8 +118,10 @@ export default function HomePage() {
               className="absolute left-1/2 top-1/2 -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ocean-500/20 blur-[120px]"
             />
             <Parallax factor={0.12}>
-              <div className="origin-center scale-[0.65] sm:scale-[0.85] lg:scale-100">
-                <CrystalCarousel />
+              <div className="flex justify-center -my-20 sm:-my-8 lg:my-0">
+                <div className="shrink-0 origin-center scale-[0.62] sm:scale-[0.85] lg:scale-100">
+                  <CrystalCarousel />
+                </div>
               </div>
             </Parallax>
           </div>
@@ -165,16 +167,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="relative px-5 py-20 sm:px-8 md:py-28">
+      <section className="relative overflow-hidden px-5 py-20 sm:px-8 md:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <Reveal className="order-2 lg:order-1">
-            <div className="origin-center scale-[0.7] sm:scale-90 lg:scale-100">
-              <CrystalCarousel
-                radius={230}
-                duration={24000}
-                imageClassName="w-20 sm:w-24 lg:w-24"
-                stageClassName="h-[580px] w-[580px]"
-              />
+            <div className="flex justify-center -my-20 sm:-my-6 lg:my-0">
+              <div className="shrink-0 origin-center scale-[0.58] sm:scale-90 lg:scale-100">
+                <CrystalCarousel
+                  radius={230}
+                  duration={24000}
+                  imageClassName="w-20 sm:w-24 lg:w-24"
+                  stageClassName="h-[580px] w-[580px]"
+                />
+              </div>
             </div>
           </Reveal>
           <div className="order-1 lg:order-2">

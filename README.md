@@ -1,146 +1,130 @@
 # The Ocean Perfumes
 
-A premium, production-ready luxury perfume brand website with a full ordering + admin backend, built with **Next.js 16 + React 19 + TypeScript + Tailwind CSS v4**.
+A luxury, international-ready perfume e-commerce platform featuring an interactive **3D WebGL ocean & crystal stage**, **multi-currency (`$ USD` / `PKR`) storefront**, **multi-item shopping bag**, **live parcel tracking**, **PostgreSQL persistence**, and a **full admin dashboard** — built with **Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + Three.js + PostgreSQL**.
 
 > Where Oceanic Freshness Meets Timeless Luxury.
+
+---
+
+## Key Features
+
+- **Interactive 3D Ocean Scene**: Custom `Three.js` WebGL backdrop with rolling oceanic waves, golden caustics, volumetric sky dome, floating iridescent crystals, and hardware-adaptive performance.
+- **Luxury Studio & Lifestyle Showcase**: Studio product photography (`public/images/product-ocean-*.jpg`, `studio-crystal-*.jpg`) and editorial lifestyle gallery (`src/components/LifestyleGallery.tsx`).
+- **Global Currency Switcher (`$ USD` / `PKR`)**: Defaults to `$ USD` with instant 1-click toggle persisted across all product cards, carousels, modals, shopping bag, checkout, and order tracking.
+- **Multi-Item Shopping Bag**: Persistent slide-over Shopping Bag drawer (`+ Add to Bag` / `+ Bag` on product cards, circular crystal carousel, crystal wave, product quick-view modal, detail pages, and the *Order Now* fragrance picker), quantity controls, WhatsApp bag summary, and unified multi-item checkout.
+- **Single & Multi-Item Checkout**: Supports Card (plug-and-play gateway hook) and **Cash on Delivery (COD)** with server-side price calculation, atomic inventory deduction & rollback, and optional customer receipt email capture.
+- **Live Order Tracking (`/track-order`)**: Public order concierge page where customers enter their `TOP-...` reference code to view real-time status (`Order Received -> Confirmed -> Dispatched -> Delivered`) and itemized order details.
+- **PostgreSQL + Zero-Config JSON Fallback**: Automatically stores orders, line items, and live stock/price overrides in **PostgreSQL** (`pg`) whenever `DATABASE_URL` is configured, and falls back seamlessly to `data/db.json` for local/offline preview.
+- **Admin Dashboard (`/admin`)**: Protected order management (status updates, customer contact/email, multi-item breakdown), revenue & status metrics, and inline price & stock editor.
+
+---
 
 ## Pages
 
 | Route | Description |
 | --- | --- |
-| `/` | Brand introduction — cinematic hero, brand values, signature collection teaser |
-| `/ceo` | CEO profile — Muhammad Mubashir Ali, contact cards, luxury quote |
-| `/collection` | Sales landing — signature scents, rotating crystal collection, product cards, quick-view modal, contact section, mobile sticky CTA |
-| `/collection/[id]` | SEO-friendly product detail pages for each scent |
-| `/privacy-policy` | Privacy policy (brand placeholders — client should review) |
-| `/terms` | Terms & Conditions (brand placeholders — client should review) |
-| `/refund-shipping` | Refund & Shipping policy (brand placeholders — client should review) |
-| `/admin` | Admin dashboard — order management, stats, product price & stock editor (auth required) |
+| `/` | Brand showcase — 3D ocean hero, compact studio bottle carousel, signature scents, lifestyle gallery, and brand story |
+| `/ceo` | Founder & CEO profile, contact cards, and brand philosophy |
+| `/collection` | Full storefront — rotating crystal carousel, crystal wave, signature product cards, lifestyle gallery, quick-view modal, and contact section |
+| `/collection/[id]` | Dedicated SEO-friendly fragrance detail pages with olfactory notes, Add to Bag, Buy Now, and WhatsApp ordering |
+| `/track-order` | Public order tracking page (`?id=TOP-...`) with 4-step live status timeline |
+| `/privacy-policy` | Privacy policy (brand placeholder — review before commercial launch) |
+| `/terms` | Terms & Conditions (brand placeholder — review before commercial launch) |
+| `/refund-shipping` | Refund & Shipping policy (brand placeholder — review before commercial launch) |
+| `/admin` | Admin dashboard — order management, stats, inline product price & stock editor (auth required) |
 | `/admin/login` | Admin sign-in page |
 
-## Checkout & Orders
+---
 
-- **Payment methods**: Card (via the payment gateway integration point — see below) and **Cash on Delivery (COD)**
-- **Customer info**: name, phone and delivery address (required for COD) are captured and stored
-- **Server-side pricing**: the amount is always calculated from the server catalog — a client-sent price is never trusted
-- **Stock management**: stock is deducted when an order is placed; out-of-stock / low-stock badges show on product cards, and orders are rejected when stock runs out
-- Orders persist to `data/db.json` (JSON file store, atomic writes, no external DB required)
+## Database & Persistence
 
-## Payment Gateway Integration (Client Task)
+The persistence layer (`src/lib/db.ts` + `src/lib/postgres.ts`) supports **two modes automatically**:
 
-Card payments currently complete through a clearly-marked **placeholder** in `src/lib/payment-gateway.ts`.
+1. **PostgreSQL (`DATABASE_URL` set)**:
+   - Uses a singleton `pg.Pool` with TLS/SSL auto-configuration and parameterized SQL queries.
+   - Lazily initializes `ocean_products` and `ocean_orders` tables on first request and migrates any existing `data/db.json` records if `ocean_orders` is empty.
+   - Performs atomic stock deduction (`WHERE stock >= $2`) during checkout with automatic rollback on failure.
+2. **Local File Store (`DATABASE_URL` unset)**:
+   - Stores orders and product overrides atomically in `data/db.json` (gitignored).
 
-The client must replace the body of the `processCardPayment` function with a real charge call. Everything else (order creation, stock deduction, admin display of transaction IDs) is already wired.
+---
 
-```ts
-// src/lib/payment-gateway.ts
-export async function processCardPayment(input) {
-  // Replace this with a real gateway call, for example:
-  //
-  // Stripe:
-  //   const intent = await stripe.paymentIntents.create({
-  //     amount: input.amount * 100, // minor units (paise)
-  //     currency: "pkr",
-  //     metadata: { orderId: input.orderId },
-  //   });
-  //   return { success: true, transactionId: intent.id };
-  //
-  // JazzCash / EasyPaisa: HTTP POST the order to their API and
-  // return { success: true, transactionId: "<gateway-txn-id>" }.
-  //
-  // On failure return { success: false, error: "message" }.
-}
-```
+## Checkout, Payment & Email Integration Hooks (Go-Live)
 
-- Card details are never sent to or stored on this server — only the last 4 digits are kept for reference.
-- If a payment fails, the deducted stock is automatically restored and the customer sees a friendly error.
+### 1. Card Payment Gateway (`src/lib/payment-gateway.ts`)
+Card checkout currently uses a clearly marked demo hook in `processCardPayment`. Replace its body with **Stripe** (for international `$ USD` / multi-currency cards), **JazzCash**, or **EasyPaisa**. Card numbers are never stored on the server — only `last4` is saved for reference.
 
-## Admin Panel
+### 2. Order Confirmation Emails (`src/lib/order-email.ts`)
+Customer email addresses are captured during checkout and passed to `sendOrderConfirmationEmail`. Connect **Resend**, **SendGrid**, **Postmark**, or **Nodemailer SMTP** using server-side environment variables to send live HTML receipts.
 
-| Feature | Description |
-| --- | --- |
-| **Login** | Session-cookie auth (HMAC-signed), one admin password via `ADMIN_PASSWORD` env |
-| **Stats** | Total orders, today's orders, revenue, pending / shipped / delivered counts |
-| **Orders** | View customer details, payment method, transaction ID, amounts; update status (pending → confirmed → shipped → delivered / cancelled) |
-| **Products** | Edit price and stock inline for all 13 products; changes go live on the storefront instantly |
-
-Access via the **Sign In** button in the navbar, the **Admin Panel** link in the footer, or `/admin`.
-
-### Setup
-
-```bash
-cp .env.example .env
-```
-
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Production site URL (no trailing slash) — used for SEO canonical/OG links |
-| `ADMIN_PASSWORD` | Admin panel login password (local default: `ocean-admin-2026`) |
-| `ADMIN_SESSION_SECRET` | HMAC secret for session cookies — set a long random value in production |
+---
 
 ## API Routes
 
 | Route | Method | Auth | Description |
 | --- | --- | --- | --- |
-| `/api/checkout` | POST | — | Place an order (card or COD) |
-| `/api/catalog` | GET | — | Live catalog with current prices & stock |
-| `/api/admin/login` | POST | — | Sign in, sets session cookie |
+| `/api/checkout` | POST | — | Create single or multi-item order (Card or COD), deduct stock, trigger email hook |
+| `/api/catalog` | GET | — | Live product catalog with current prices & stock |
+| `/api/orders/track` | GET | — | Public-safe order status & items lookup by `?id=TOP-...` |
+| `/api/admin/login` | POST | — | Sign in with `ADMIN_PASSWORD`, sets HMAC session cookie |
 | `/api/admin/logout` | POST | ✓ | Sign out |
-| `/api/admin/session` | GET | — | Check auth state |
-| `/api/admin/orders` | GET | ✓ | List orders |
-| `/api/admin/orders/[id]` | PATCH | ✓ | Update order status |
-| `/api/admin/stats` | GET | ✓ | Dashboard stats |
-| `/api/admin/products` | GET/PATCH | ✓ | List / edit products |
+| `/api/admin/session` | GET | — | Check current admin auth status |
+| `/api/admin/orders` | GET | ✓ | List all orders (with customer email & multi-item lines) |
+| `/api/admin/orders/[id]` | PATCH | ✓ | Update order status (`pending` / `confirmed` / `shipped` / `delivered` / `cancelled`) |
+| `/api/admin/stats` | GET | ✓ | Order & revenue summary metrics |
+| `/api/admin/products` | GET/PATCH | ✓ | List and edit product prices & stock |
 
-## Go-Live Checklist (Client)
+---
 
-1. **Payment gateway** — implement `processCardPayment` in `src/lib/payment-gateway.ts` (Stripe, JazzCash or EasyPaisa)
-2. **Site URL** — set `NEXT_PUBLIC_SITE_URL` to the production domain in `.env`
-3. **Admin security** — set a strong `ADMIN_PASSWORD` and a long random `ADMIN_SESSION_SECRET`
-4. **Brand content** — replace placeholder images in `public/images/` and finalise contact/address details in `src/data/site.ts`
-5. **Legal pages** — review `/privacy-policy`, `/terms` and `/refund-shipping` and adjust to your business reality
-6. **Data** — `data/db.json` is gitignored; back it up regularly in production
+## Environment Variables
 
-## Design System
+Copy `.env.example` to `.env.local` (or configure in your hosting/Secrets manager):
 
-- **Colors**: Deep Ocean Navy `#061A2D`, Midnight Blue `#020B16`, Ocean Blue `#0B3D5C`, Champagne Gold `#D6B36A`, Pearl White `#F7F8FA`
-- **Typography**: Playfair Display (serif headings) + Manrope (sans body)
-- **Effects**: glassmorphism, ocean particle field, parallax, 3D card tilt, floating elements, scroll reveals, animated waves, continuous 3D crystal bottle rotation
-- **Accessibility**: semantic landmarks, ARIA labels, keyboard-close modal, `prefers-reduced-motion` support
-- **SEO**: per-page metadata, Open Graph, Twitter cards, canonical URLs, static prerendering
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Recommended | PostgreSQL connection URL (`postgresql://user:pass@host:5432/db?sslmode=require`) |
+| `ADMIN_PASSWORD` | Yes (prod) | Admin panel login password (never leave default in production) |
+| `ADMIN_SESSION_SECRET` | Yes (prod) | Long random HMAC secret for signing admin session cookies |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production domain (no trailing slash) for SEO & OpenGraph |
+| `PG_SSL_REJECT_UNAUTHORIZED` | Optional | Set `"true"` to enforce strict CA verification on custom PostgreSQL certs |
 
-## Development
+---
+
+## Go-Live Checklist
+
+1. **Secrets**: Set strong `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `DATABASE_URL` in server environment / Secrets.
+2. **Payment Gateway**: Implement `processCardPayment` in `src/lib/payment-gateway.ts` (e.g., Stripe).
+3. **Transactional Email**: Implement `sendOrderConfirmationEmail` in `src/lib/order-email.ts` (e.g., Resend).
+4. **Domain & Legal**: Set `NEXT_PUBLIC_SITE_URL`, review `/privacy-policy`, `/terms`, `/refund-shipping`, and verify business contact info in `src/data/site.ts`.
+
+---
+
+## Development & Verification
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-## Quality
+Open `http://localhost:3000`.
 
 ```bash
-npm run lint    # ESLint — clean
-npm run build   # Next.js production build — clean
+npm run lint    # ESLint
+npm run build   # Next.js production build
 ```
 
-Placeholder artwork is generated from `scripts/generate-images.mjs` (SVG -> sharp):
+---
 
-```bash
-node scripts/generate-images.mjs
-```
+## Design System
 
-Ten rotating crystal bottles (ruby, emerald, amethyst, obsidian, sapphire, golden, rose, teal, citrine, crystal) are generated by `scripts/generate-crystal.mjs`:
+- **Palette**: Deep Ocean Navy (`#061A2D`), Midnight Blue (`#020B16`), Ocean Blue (`#0B3D5C`), Champagne Gold (`#D6B36A`), Mist (`#E5EEF7`), Pearl White (`#FFFFFF`)
+- **Typography**: `Playfair Display` (headings) + `Manrope` (UI & body)
+- **Accessibility & SEO**: Semantic landmarks, ARIA labels, keyboard-accessible drawers/modals, `prefers-reduced-motion` support, per-page metadata, OpenGraph & Twitter cards
 
-```bash
-node scripts/generate-crystal.mjs
-```
-
-Images live in `public/images/`. Replace them with real photography when available. `data/` (orders + product overrides) is gitignored so real order data is never pushed.
+---
 
 ## Contact
 
-- Email: alimuhammd98573@gmail.com
-- Mobile: 0323-2930657
-- WhatsApp: 0342-8156086
+- **Email**: alimuhammd98573@gmail.com
+- **Mobile**: 0323-2930657
+- **WhatsApp**: 0342-8156086

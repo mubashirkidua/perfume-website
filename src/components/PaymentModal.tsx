@@ -402,7 +402,7 @@ export default function PaymentModal({
                   <span className="h-1.5 w-1.5 rounded-full bg-gold-300" />
                   Choose Your Fragrance
                 </p>
-                <div className="grid max-h-[50vh] grid-cols-3 gap-2.5 overflow-y-auto pr-1">
+                <div className="grid max-h-[50vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
                   {ALL_ITEMS.map((p) => {
                     const live = getItem(p.id);
                     const livePrice = live?.price ?? p.price;

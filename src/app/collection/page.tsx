@@ -136,8 +136,10 @@ export default function CollectionPage() {
               className="absolute left-1/2 top-1/2 -z-10 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-300/10 blur-[120px]"
             />
             <Parallax factor={0.1}>
-              <div className="origin-center scale-[0.65] sm:scale-[0.85] lg:scale-100">
-                <CrystalCarousel />
+              <div className="flex justify-center -my-20 sm:-my-8 lg:my-0">
+                <div className="shrink-0 origin-center scale-[0.62] sm:scale-[0.85] lg:scale-100">
+                  <CrystalCarousel />
+                </div>
               </div>
             </Parallax>
             <div

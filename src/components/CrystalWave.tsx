@@ -111,7 +111,7 @@ export default function CrystalWave() {
                   size="small"
                   spin="none"
                   float={false}
-                  imageClassName="w-16 sm:w-24 lg:w-28"
+                  imageClassName="w-10 sm:w-20 lg:w-28"
                 />
               </button>
 
@@ -132,7 +132,7 @@ export default function CrystalWave() {
                     })
                   }
                   aria-label={`Add ${bottle.name} to bag`}
-                  className="mt-1 whitespace-nowrap rounded-full border border-gold-300/60 bg-ocean-950/90 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.12em] text-gold-200 uppercase opacity-0 shadow-gold backdrop-blur-md transition-all duration-300 hover:bg-gold-300 hover:text-ocean-950 group-hover/bottle:opacity-100 max-md:opacity-95 cursor-pointer"
+                  className="mt-1 whitespace-nowrap rounded-full border border-gold-300/60 bg-ocean-950/90 px-1.5 py-0.5 text-[8px] font-bold tracking-[0.08em] text-gold-200 uppercase opacity-0 shadow-gold backdrop-blur-md transition-all duration-300 hover:bg-gold-300 hover:text-ocean-950 group-hover/bottle:opacity-100 sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] max-md:opacity-95 cursor-pointer"
                 >
                   + Bag
                 </button>
