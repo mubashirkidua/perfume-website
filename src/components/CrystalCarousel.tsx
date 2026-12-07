@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import CrystalBottle from "./CrystalBottle";
 import { usePayment } from "./PaymentProvider";
+import { useCart } from "./CartProvider";
 import { useCatalog } from "./CatalogProvider";
-import { crystalBottles, formatPrice } from "../data/site";
+import { useCurrency } from "./CurrencyProvider";
+import { crystalBottles, products } from "../data/site";
 
 export interface CarouselItem {
   id: string;
@@ -13,16 +15,44 @@ export interface CarouselItem {
   image: string;
   glowClass: string;
   price: number;
+  size?: string;
 }
 
-const DEFAULT_ITEMS: CarouselItem[] = crystalBottles.map((b) => ({
-  id: b.id,
-  name: b.name,
-  tag: b.subtitle,
-  image: b.image,
-  glowClass: b.glow,
-  price: b.price,
-}));
+const STUDIO_IDS = new Set([
+  "ruby",
+  "emerald",
+  "amethyst",
+  "rose",
+  "crystal",
+]);
+
+const DEFAULT_ITEMS: CarouselItem[] = [
+  ...products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    tag: p.tagline,
+    image: p.image,
+    glowClass:
+      p.accent === "blue"
+        ? "bg-ocean-400/35"
+        : p.accent === "noir"
+          ? "bg-slate-400/35"
+          : "bg-gold-300/35",
+    price: p.price,
+    size: p.size,
+  })),
+  ...crystalBottles
+    .filter((b) => STUDIO_IDS.has(b.id))
+    .map((b) => ({
+      id: b.id,
+      name: b.name,
+      tag: b.subtitle,
+      image: b.image,
+      glowClass: b.glow,
+      price: b.price,
+      size: b.size,
+    })),
+];
 
 function CarouselCard({
   item,
@@ -32,54 +62,104 @@ function CarouselCard({
   imageClassName: string;
 }) {
   const { openPayment } = usePayment();
+  const { addItem } = useCart();
   const { getItem } = useCatalog();
-  const price = getItem(item.id)?.price ?? item.price;
+  const { formatPrice } = useCurrency();
+  const live = getItem(item.id);
+  const price = live?.price ?? item.price;
+  const stock = live?.stock ?? 50;
+  const outOfStock = stock <= 0;
+  const resolvedSize = item.size ?? "50ml Eau de Parfum";
 
   return (
-    <button
-      type="button"
-      onClick={() =>
-        openPayment({
-          id: item.id,
-          name: item.name,
-          price,
-          size: "50ml Eau de Parfum",
-          image: item.image,
-        })
-      }
-      aria-label={`Order ${item.name} — complete payment`}
-      className="group/card relative flex w-[170px] flex-col items-center text-center"
-    >
-      <CrystalBottle
-        src={item.image}
-        alt={`${item.name} — crystal perfume bottle by The Ocean Perfumes`}
-        glowClass={item.glowClass}
-        size="small"
-        spin="none"
-        float={false}
-        imageClassName={imageClassName}
-      />
-      <p className="mt-3 font-serif text-base font-semibold text-pearl drop-shadow-lg sm:text-lg">
-        {item.name}
-      </p>
-      <div className="pointer-events-none absolute -bottom-7 translate-y-2 opacity-0 transition-all duration-500 group-hover/card:translate-y-0 group-hover/card:opacity-100 max-md:translate-y-0 max-md:opacity-100">
-        <span className="whitespace-nowrap rounded-full border border-gold-300/40 bg-ocean-950/85 px-4 py-2 text-[13px] font-bold text-gold-gradient shadow-gold backdrop-blur-md">
+    <div className="group/card relative flex w-[118px] flex-col items-center text-center">
+      <button
+        type="button"
+        disabled={outOfStock}
+        onClick={() =>
+          openPayment({
+            id: item.id,
+            name: item.name,
+            price,
+            size: resolvedSize,
+            image: item.image,
+          })
+        }
+        aria-label={`Order ${item.name} — complete payment`}
+        className="flex flex-col items-center cursor-pointer disabled:cursor-not-allowed"
+      >
+        <CrystalBottle
+          src={item.image}
+          alt={`${item.name} — crystal perfume bottle by The Ocean Perfumes`}
+          glowClass={item.glowClass}
+          size="small"
+          spin="none"
+          float={false}
+          imageClassName={imageClassName}
+        />
+        <p className="mt-2 font-serif text-xs font-semibold text-pearl drop-shadow-lg sm:text-sm">
+          {item.name}
+        </p>
+      </button>
+
+      <div className="mt-1 flex items-center justify-center">
+        <span className="whitespace-nowrap rounded-full border border-gold-300/40 bg-ocean-950/85 px-2.5 py-0.5 text-[10px] font-bold text-gold-gradient shadow-gold backdrop-blur-md">
           {formatPrice(price)}
         </span>
       </div>
-      <span className="pointer-events-none absolute -bottom-16 translate-y-2 rounded-full border border-gold-300/50 bg-gold-300/10 px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-gold-200 uppercase opacity-0 backdrop-blur-md transition-all duration-500 group-hover/card:translate-y-0 group-hover/card:opacity-100 max-md:hidden">
-        Click to Order
-      </span>
-    </button>
+
+      <div className="mt-1.5 flex items-center justify-center gap-1 opacity-0 transition-all duration-300 group-hover/card:opacity-100 max-md:opacity-100">
+        {outOfStock ? (
+          <span className="rounded-full border border-red-400/50 bg-ocean-950/90 px-2.5 py-1 text-[9px] font-bold tracking-wider text-red-300 uppercase">
+            Sold Out
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                addItem({
+                  id: item.id,
+                  name: item.name,
+                  price,
+                  size: resolvedSize,
+                  image: item.image,
+                })
+              }
+              aria-label={`Add ${item.name} to bag`}
+              className="whitespace-nowrap rounded-full border border-gold-300/60 bg-ocean-950/90 px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-gold-200 uppercase backdrop-blur-md transition hover:bg-gold-300 hover:text-ocean-950 cursor-pointer"
+            >
+              + Bag
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openPayment({
+                  id: item.id,
+                  name: item.name,
+                  price,
+                  size: resolvedSize,
+                  image: item.image,
+                })
+              }
+              aria-label={`Buy ${item.name} now`}
+              className="whitespace-nowrap rounded-full border border-white/20 bg-ocean-950/90 px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-pearl uppercase backdrop-blur-md transition hover:border-gold-300/60 hover:text-gold-200 max-md:hidden cursor-pointer"
+            >
+              Order
+            </button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
 export default function CrystalCarousel({
   items = DEFAULT_ITEMS,
-  radius = 240,
+  radius = 215,
   duration = 26000,
-  imageClassName = "w-32 sm:w-36",
-  stageClassName = "h-[600px] w-[600px]",
+  imageClassName = "w-16 sm:w-20",
+  stageClassName = "h-[540px] w-[540px]",
 }: {
   items?: CarouselItem[];
   radius?: number;

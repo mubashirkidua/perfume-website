@@ -5,13 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { usePayment } from "./PaymentProvider";
+import { useCart } from "./CartProvider";
 import AdminAuthButton from "./AdminAuthButton";
+import { CurrencySwitcher } from "./CurrencyProvider";
 import { contactLinks, navLinks, site } from "../data/site";
 import { cn } from "../lib/cn";
 
 export default function Navbar() {
   const pathname = usePathname();
   const { openPayment } = usePayment();
+  const { totalCount, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -37,8 +40,8 @@ export default function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
         scrolled
-          ? "border-b border-white/10 bg-ocean-950/85 backdrop-blur-xl shadow-deep"
-          : "bg-transparent"
+          ? "border-b border-white/15 bg-ocean-950/90 backdrop-blur-xl shadow-deep"
+          : "bg-gradient-to-b from-ocean-950/85 via-ocean-950/45 to-transparent"
       )}
     >
       <nav
@@ -74,7 +77,24 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex">
+          <CurrencySwitcher />
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`Open shopping bag (${totalCount} items)`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ocean-950/60 text-gold-200 transition hover:border-gold-300/60 hover:text-gold-300 cursor-pointer"
+          >
+            <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M6 7h12l1 12H5L6 7Z" strokeLinejoin="round" />
+              <path d="M9 7V6a3 3 0 0 1 6 0v1" strokeLinecap="round" />
+            </svg>
+            {totalCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-300 px-1 text-[10px] font-bold text-ocean-950 shadow-gold">
+                {totalCount}
+              </span>
+            )}
+          </button>
           <AdminAuthButton />
           <button
             type="button"
@@ -87,14 +107,32 @@ export default function Navbar() {
           </button>
         </div>
 
-        <button
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-          className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 lg:hidden"
-        >
+        <div className="flex items-center gap-2 lg:hidden">
+          <CurrencySwitcher />
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`Open shopping bag (${totalCount} items)`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ocean-950/60 text-gold-200 transition hover:border-gold-300/60 cursor-pointer"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M6 7h12l1 12H5L6 7Z" strokeLinejoin="round" />
+              <path d="M9 7V6a3 3 0 0 1 6 0v1" strokeLinecap="round" />
+            </svg>
+            {totalCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-gold-300 px-1 text-[10px] font-bold text-ocean-950">
+                {totalCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5"
+          >
           <span className="relative block h-4 w-6">
             <span
               className={cn(
@@ -116,6 +154,7 @@ export default function Navbar() {
             />
           </span>
         </button>
+        </div>
       </nav>
 
       <div

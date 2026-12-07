@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Button from "./Button";
-import { contactLinks, formatPrice, type Product } from "../data/site";
+import { type Product } from "../data/site";
 import { useTilt } from "../lib/useTilt";
 import { usePayment } from "./PaymentProvider";
+import { useCart } from "./CartProvider";
 import { useCatalog } from "./CatalogProvider";
+import { useCurrency } from "./CurrencyProvider";
 import { cn } from "../lib/cn";
 
 const accentMap = {
@@ -35,16 +37,13 @@ export default function ProductCard({
   const { ref, onMouseMove, onMouseLeave } = useTilt<HTMLElement>(7);
   const accent = accentMap[product.accent];
   const { openPayment } = usePayment();
+  const { addItem } = useCart();
   const { getItem } = useCatalog();
+  const { formatPrice } = useCurrency();
   const live = getItem(product.id);
   const price = live?.price ?? product.price;
   const stock = live?.stock ?? 50;
   const outOfStock = stock <= 0;
-  const orderUrl = contactLinks.whatsapp(
-    `Hello The Ocean Perfumes! I would like to order *${product.name}* (${product.size}) — ${formatPrice(
-      price
-    )}.`
-  );
 
   return (
     <article
@@ -53,7 +52,7 @@ export default function ProductCard({
       onMouseLeave={onMouseLeave}
       style={{ transitionDelay: `${index * 60}ms` }}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] backdrop-blur-md card-3d",
+        "group relative flex flex-col overflow-hidden rounded-[26px] border border-gold-300/20 bg-gradient-to-b from-[#041426]/85 to-[#020b16]/80 backdrop-blur-md card-3d",
         accent.ring
       )}
     >
@@ -138,26 +137,51 @@ export default function ProductCard({
           <span className="font-serif text-2xl font-semibold text-gold-gradient">
             {formatPrice(price)}
           </span>
-          <span className="text-xs text-mist/80">/ 100ml</span>
+          <span className="text-xs text-mist">/ 100ml</span>
         </div>
 
         <div className="mt-6 flex flex-col gap-2.5">
           <Button
-            href={orderUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() =>
+              openPayment({
+                id: product.id,
+                name: product.name,
+                price,
+                size: product.size,
+                image: product.image,
+              })
+            }
+            disabled={outOfStock}
             className="w-full py-3"
-            ariaLabel={`Buy ${product.name} now on WhatsApp`}
+            ariaLabel={`Buy ${product.name} now`}
           >
-            Buy Now
+            {outOfStock ? "Out of Stock" : "Buy Now"}
           </Button>
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
-            className="button-ghost hover:button-ghost-hover w-full rounded-full px-7 py-3 text-[12px] font-bold tracking-[0.16em] uppercase"
-          >
-            Quick View
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={() =>
+                addItem({
+                  id: product.id,
+                  name: product.name,
+                  price,
+                  size: product.size,
+                  image: product.image,
+                })
+              }
+              className="button-ghost hover:button-ghost-hover rounded-full px-4 py-3 text-[11px] font-bold tracking-[0.14em] uppercase disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            >
+              + Add to Bag
+            </button>
+            <button
+              type="button"
+              onClick={() => onQuickView(product)}
+              className="button-ghost hover:button-ghost-hover rounded-full px-4 py-3 text-[11px] font-bold tracking-[0.14em] uppercase cursor-pointer"
+            >
+              Quick View
+            </button>
+          </div>
         </div>
       </div>
     </article>

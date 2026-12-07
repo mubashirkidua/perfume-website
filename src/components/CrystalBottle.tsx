@@ -39,7 +39,7 @@ export default function CrystalBottle({
         />
         <div
           aria-hidden="true"
-          className="absolute left-1/2 top-1/2 h-[110%] w-[110%] -translate-x-1/2 -translate-y-1/2 rounded-[46%] border border-white/10"
+          className="absolute left-1/2 top-1/2 h-[106%] w-[106%] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-gold-300/20"
         />
         <div
           className={cn(
@@ -52,13 +52,13 @@ export default function CrystalBottle({
             src={src}
             alt={alt}
             width={520}
-            height={520}
+            height={680}
             draggable={false}
             className={cn(
-              "relative z-10 select-none rounded-[46%] drop-shadow-2xl",
-              size === "small" && "w-40 sm:w-44",
-              size === "medium" && "w-52 sm:w-56 lg:w-64",
-              size === "large" && "w-64 sm:w-72 lg:w-80",
+              "relative z-10 aspect-[3/4] select-none rounded-2xl border border-gold-300/35 object-cover shadow-[0_14px_34px_rgba(2,11,22,0.88)]",
+              !imageClassName && size === "small" && "w-32 sm:w-36",
+              !imageClassName && size === "medium" && "w-48 sm:w-52 lg:w-60",
+              !imageClassName && size === "large" && "w-60 sm:w-68 lg:w-76",
               imageClassName
             )}
           />

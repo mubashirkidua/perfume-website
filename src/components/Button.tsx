@@ -11,6 +11,7 @@ type Props = {
   target?: string;
   rel?: string;
   ariaLabel?: string;
+  disabled?: boolean;
 };
 
 export default function Button({
@@ -23,9 +24,10 @@ export default function Button({
   target,
   rel,
   ariaLabel,
+  disabled,
 }: Props) {
   const classes = cn(
-    "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-[13px] font-bold tracking-[0.16em] uppercase cursor-pointer select-none",
+    "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-[13px] font-bold tracking-[0.16em] uppercase cursor-pointer select-none disabled:cursor-not-allowed disabled:opacity-50",
     variant === "gold"
       ? "button-gold hover:button-gold-hover"
       : "button-ghost hover:button-ghost-hover",
@@ -62,7 +64,13 @@ export default function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} aria-label={ariaLabel} className={classes}>
+    <button
+      type={type}
+      onClick={onClick}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      className={classes}
+    >
       {inner}
     </button>
   );

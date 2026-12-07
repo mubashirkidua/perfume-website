@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Button from "@/components/Button";
-import PayButton from "@/components/PayButton";
-import { contactLinks, formatPrice, products } from "@/data/site";
+import { PriceText } from "@/components/CurrencyProvider";
+import DetailOrderActions from "@/components/DetailOrderActions";
+import { products } from "@/data/site";
 import { getCatalogItem } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -62,12 +62,6 @@ export default async function ProductDetailPage({
     notes: base?.notes ?? { top: [], heart: [], base: [] },
   };
 
-  const orderUrl = contactLinks.whatsapp(
-    `Hello The Ocean Perfumes! I would like to order *${product.name}* (${product.size}) — ${formatPrice(
-      product.price
-    )}.`
-  );
-
   return (
     <div className="px-5 pb-24 pt-28 sm:px-8 lg:pt-36">
       <div className="mx-auto max-w-6xl">
@@ -111,9 +105,10 @@ export default async function ProductDetailPage({
             </p>
 
             <div className="flex items-end gap-3">
-              <span className="font-serif text-4xl font-semibold text-gold-gradient">
-                {formatPrice(product.price)}
-              </span>
+              <PriceText
+                amount={product.price}
+                className="font-serif text-4xl font-semibold text-gold-gradient"
+              />
               <span className="pb-1 text-sm text-mist">{product.size}</span>
             </div>
 
@@ -127,49 +122,15 @@ export default async function ProductDetailPage({
 
             <div className="hairline-gold" />
 
-            <div className="flex flex-col gap-3.5">
-              <Button
-                href={orderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-4 text-sm"
-                ariaLabel={`Order ${product.name} on WhatsApp`}
-              >
-                Order on WhatsApp
-              </Button>
-              <PayButton
-                item={{
-                  id: product.id,
-                  name: product.name,
-                  price: product.price,
-                  size: product.size,
-                  image: product.image,
-                }}
-                className="w-full py-4 text-sm"
-                label={`Order ${formatPrice(product.price)}`}
-              />
-              <div className="grid grid-cols-2 gap-3.5">
-                <a
-                  href={contactLinks.tel}
-                  className="button-ghost hover:button-ghost-hover flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-[12px] font-bold tracking-[0.12em] uppercase"
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Call Us
-                </a>
-                <a
-                  href={contactLinks.email}
-                  className="button-ghost hover:button-ghost-hover flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-[12px] font-bold tracking-[0.12em] uppercase"
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                    <path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Email Us
-                </a>
-              </div>
-            </div>
+            <DetailOrderActions
+              product={{
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                size: product.size,
+                image: product.image,
+              }}
+            />
           </div>
         </div>
       </div>

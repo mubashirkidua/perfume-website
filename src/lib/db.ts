@@ -1,6 +1,16 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { crystalBottles, products } from "@/data/site";
+import {
+  pgCreateOrder,
+  pgDeductStock,
+  pgGetOrder,
+  pgGetProductOverride,
+  pgListOrders,
+  pgRestoreStock,
+  pgSetProductOverride,
+  pgUpdateOrderStatus,
+} from "./postgres";
 
 export type OrderStatus =
   | "pending"
@@ -14,7 +24,17 @@ export type PaymentMethod = "card" | "cod";
 export type OrderCustomer = {
   name: string;
   phone: string;
+  email?: string;
   address?: string;
+};
+
+export type OrderLineItem = {
+  itemId: string;
+  itemName: string;
+  itemPrice: number;
+  quantity: number;
+  size?: string;
+  image?: string;
 };
 
 export type Order = {
@@ -25,6 +45,7 @@ export type Order = {
   quantity: number;
   size?: string;
   image?: string;
+  items?: OrderLineItem[];
   amount: number;
   paymentMethod: PaymentMethod;
   customer: OrderCustomer;
@@ -32,6 +53,7 @@ export type Order = {
   createdAt: string;
   last4?: string;
   transactionId?: string;
+  emailSent?: boolean;
 };
 
 export type ProductOverride = {
@@ -43,6 +65,11 @@ export type DBShape = {
   orders: Order[];
   products: Record<string, ProductOverride>;
 };
+
+export function isPostgresEnabled(): boolean {
+  const url = process.env.DATABASE_URL?.trim();
+  return Boolean(url && /^postgres(ql)?:\/\//i.test(url));
+}
 
 const DATA_DIR = process.env.VERCEL
   ? path.join("/tmp", "ocean-perfumes-data")
@@ -86,6 +113,7 @@ export async function writeDB(db: DBShape) {
 }
 
 export async function createOrder(order: Order): Promise<Order> {
+  if (isPostgresEnabled()) return pgCreateOrder(order);
   const db = await readDB();
   db.orders.unshift(order);
   await writeDB(db);
@@ -93,6 +121,7 @@ export async function createOrder(order: Order): Promise<Order> {
 }
 
 export async function listOrders(): Promise<Order[]> {
+  if (isPostgresEnabled()) return pgListOrders();
   const db = await readDB();
   return [...db.orders].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -100,14 +129,17 @@ export async function listOrders(): Promise<Order[]> {
 }
 
 export async function getOrder(id: string): Promise<Order | undefined> {
+  if (isPostgresEnabled()) return pgGetOrder(id);
   const db = await readDB();
-  return db.orders.find((o) => o.id === id);
+  const target = id.trim().toUpperCase();
+  return db.orders.find((o) => o.id.toUpperCase() === target);
 }
 
 export async function updateOrderStatus(
   id: string,
   status: OrderStatus
 ): Promise<Order | null> {
+  if (isPostgresEnabled()) return pgUpdateOrderStatus(id, status);
   const db = await readDB();
   const order = db.orders.find((o) => o.id === id);
   if (!order) return null;
@@ -117,6 +149,7 @@ export async function updateOrderStatus(
 }
 
 export async function getProductOverride(id: string): Promise<ProductOverride | undefined> {
+  if (isPostgresEnabled()) return pgGetProductOverride(id);
   const db = await readDB();
   return db.products[id];
 }
@@ -125,6 +158,7 @@ export async function setProductOverride(
   id: string,
   patch: ProductOverride
 ): Promise<ProductOverride> {
+  if (isPostgresEnabled()) return pgSetProductOverride(id, patch);
   const db = await readDB();
   const current = db.products[id] ?? {};
   db.products[id] = { ...current, ...patch };
@@ -168,6 +202,7 @@ export async function deductStock(
   itemId: string,
   quantity: number
 ): Promise<{ ok: boolean; stock: number }> {
+  if (isPostgresEnabled()) return pgDeductStock(itemId, quantity);
   const db = await readDB();
   const current = getStoredStock(db.products[itemId]);
   if (current < quantity) return { ok: false, stock: current };
@@ -178,6 +213,7 @@ export async function deductStock(
 }
 
 export async function restoreStock(itemId: string, quantity: number) {
+  if (isPostgresEnabled()) return pgRestoreStock(itemId, quantity);
   const db = await readDB();
   const current = getStoredStock(db.products[itemId]);
   const stock = current + quantity;

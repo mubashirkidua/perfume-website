@@ -12,15 +12,15 @@
   --color-ocean-200: #a9cfec;
   --color-ocean-100: #d6e9f6;
 
-  --color-gold-100: #f0d9a8;
-  --color-gold-200: #e7c989;
-  --color-gold-300: #d6b36a;
-  --color-gold-400: #c19e52;
-  --color-gold-500: #a8844a;
-  --color-gold-600: #8a6a36;
+  --color-gold-100: #fff3d1;
+  --color-gold-200: #f7dc9b;
+  --color-gold-300: #ebc470;
+  --color-gold-400: #d6b36a;
+  --color-gold-500: #b8924f;
+  --color-gold-600: #967238;
 
-  --color-pearl: #f7f8fa;
-  --color-mist: #a9bfd4;
+  --color-pearl: #ffffff;
+  --color-mist: #e5eef7;
 
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-manrope);
@@ -147,6 +147,31 @@ body {
   overflow-x: hidden;
 }
 
+main h1,
+main h2,
+main h3,
+main h4,
+main p,
+main li,
+main label,
+main span:not(.text-gold-gradient):not(.text-gold-shimmer) {
+  text-shadow: 0 1px 12px rgba(1, 6, 14, 0.85), 0 1px 3px rgba(1, 6, 14, 0.9);
+}
+
+main .button-gold,
+main .button-gold *,
+.button-gold,
+.button-gold * {
+  text-shadow: none;
+}
+
+.text-gold-gradient,
+.text-gold-shimmer,
+main .text-gold-gradient,
+main .text-gold-shimmer {
+  text-shadow: none !important;
+}
+
 h1,
 h2,
 h3,
@@ -177,44 +202,48 @@ h4 {
 @utility glass {
   background: linear-gradient(
     145deg,
-    rgba(246, 250, 255, 0.09),
-    rgba(246, 250, 255, 0.03)
+    rgba(4, 15, 29, 0.78),
+    rgba(2, 9, 18, 0.68)
   );
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(246, 250, 255, 0.14);
+  border: 1px solid rgba(214, 179, 106, 0.22);
 }
 
 @utility glass-deep {
   background: linear-gradient(
     150deg,
-    rgba(6, 26, 45, 0.72),
-    rgba(2, 11, 22, 0.6)
+    rgba(3, 14, 26, 0.88),
+    rgba(2, 8, 16, 0.8)
   );
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(214, 179, 106, 0.22);
+  border: 1px solid rgba(214, 179, 106, 0.28);
 }
 
 @utility text-gold-gradient {
-  background: linear-gradient(115deg, #f0d9a8 0%, #d6b36a 35%, #a8844a 60%, #e7c989 100%);
+  background: linear-gradient(115deg, #fff3d1 0%, #f5d88e 35%, #d6b36a 60%, #fbe7b2 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px rgba(1, 6, 14, 0.9));
 }
 
 @utility text-gold-shimmer {
-  background: linear-gradient(115deg, #a8844a 20%, #f7e6bb 40%, #d6b36a 55%, #8a6a36 75%, #e7c989 100%);
+  background: linear-gradient(115deg, #d6b36a 20%, #fff4d4 40%, #f5d88e 55%, #b8924f 75%, #fbe7b2 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px rgba(1, 6, 14, 0.9));
   animation: shimmer 5s linear infinite;
 }
 
 @utility text-shadow-lux {
-  text-shadow: 0 2px 30px rgba(2, 11, 22, 0.55);
+  text-shadow: 0 2px 14px rgba(1, 6, 14, 0.94), 0 4px 30px rgba(1, 6, 14, 0.85);
 }
 
 @utility hairline-gold {

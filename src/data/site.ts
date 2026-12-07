@@ -108,9 +108,9 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "ruby",
     name: "Crystal Ruby",
     subtitle: "Fiery & passionate",
-    color: "text-red-400",
+    color: "text-rose-200",
     glow: "bg-red-500/35",
-    image: "/images/crystal-ruby.png",
+    image: "/images/studio-crystal-ruby.jpg",
     price: 7999,
     size: "50ml Eau de Parfum",
   },
@@ -118,9 +118,9 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "emerald",
     name: "Crystal Emerald",
     subtitle: "Fresh & magnetic",
-    color: "text-emerald-400",
+    color: "text-emerald-200",
     glow: "bg-emerald-500/35",
-    image: "/images/crystal-emerald.png",
+    image: "/images/studio-crystal-emerald.jpg",
     price: 7499,
     size: "50ml Eau de Parfum",
   },
@@ -128,9 +128,9 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "amethyst",
     name: "Crystal Amethyst",
     subtitle: "Mystic & bold",
-    color: "text-purple-400",
+    color: "text-purple-200",
     glow: "bg-purple-500/35",
-    image: "/images/crystal-amethyst.png",
+    image: "/images/studio-crystal-amethyst.jpg",
     price: 6999,
     size: "50ml Eau de Parfum",
   },
@@ -138,7 +138,7 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "obsidian",
     name: "Crystal Obsidian",
     subtitle: "Deep & enigmatic",
-    color: "text-slate-300",
+    color: "text-slate-100",
     glow: "bg-slate-400/35",
     image: "/images/crystal-obsidian.png",
     price: 7999,
@@ -148,7 +148,7 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "sapphire",
     name: "Crystal Sapphire",
     subtitle: "Calm & regal",
-    color: "text-blue-400",
+    color: "text-sky-200",
     glow: "bg-blue-500/35",
     image: "/images/crystal-sapphire.png",
     price: 7499,
@@ -158,7 +158,7 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "golden",
     name: "Crystal Golden",
     subtitle: "Warm & luminous",
-    color: "text-gold-300",
+    color: "text-gold-100",
     glow: "bg-gold-300/35",
     image: "/images/crystal-golden.png",
     price: 8499,
@@ -168,9 +168,9 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "rose",
     name: "Crystal Rose",
     subtitle: "Soft & romantic",
-    color: "text-pink-400",
+    color: "text-pink-200",
     glow: "bg-pink-500/35",
-    image: "/images/crystal-rose.png",
+    image: "/images/studio-crystal-rose.jpg",
     price: 6499,
     size: "50ml Eau de Parfum",
   },
@@ -178,7 +178,7 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "teal",
     name: "Crystal Teal",
     subtitle: "Cool & serene",
-    color: "text-teal-400",
+    color: "text-teal-200",
     glow: "bg-teal-400/35",
     image: "/images/crystal-teal.png",
     price: 6999,
@@ -188,7 +188,7 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "citrine",
     name: "Crystal Citrine",
     subtitle: "Sunny & radiant",
-    color: "text-amber-400",
+    color: "text-amber-200",
     glow: "bg-amber-400/35",
     image: "/images/crystal-citrine.png",
     price: 6499,
@@ -198,9 +198,9 @@ export const crystalBottles: CrystalBottle[] = [  {
     id: "crystal",
     name: "Crystal Clear",
     subtitle: "Pure & timeless",
-    color: "text-sky-200",
+    color: "text-white",
     glow: "bg-sky-300/35",
-    image: "/images/crystal-crystal.png",
+    image: "/images/studio-crystal-clear.jpg",
     price: 8499,
     size: "50ml Eau de Parfum",
   },
@@ -213,10 +213,10 @@ export const catalogBottles: CrystalBottle[] = [
     subtitle: p.tagline,
     color:
       p.accent === "blue"
-        ? "text-ocean-300"
+        ? "text-ocean-200"
         : p.accent === "noir"
-          ? "text-ocean-100"
-          : "text-gold-300",
+          ? "text-white"
+          : "text-gold-100",
     glow:
       p.accent === "blue"
         ? "bg-blue-500/35"
@@ -230,9 +230,44 @@ export const catalogBottles: CrystalBottle[] = [
   ...crystalBottles,
 ];
 
+const crystalEditionMap: Record<string, string> = {
+  "ocean-blue": "/images/crystal-ocean-blue.png",
+  "ocean-noir": "/images/crystal-ocean-noir.png",
+  "ocean-gold": "/images/crystal-ocean-gold.png",
+};
+
+export const alternateCatalogBottles: CrystalBottle[] = [
+  ...crystalBottles.slice(5).reverse(),
+  ...products
+    .slice()
+    .reverse()
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      subtitle: p.tagline,
+      color:
+        p.accent === "blue"
+          ? "text-ocean-200"
+          : p.accent === "noir"
+            ? "text-white"
+            : "text-gold-100",
+      glow:
+        p.accent === "blue"
+          ? "bg-blue-500/35"
+          : p.accent === "noir"
+            ? "bg-slate-400/35"
+            : "bg-gold-300/35",
+      image: crystalEditionMap[p.id] ?? p.image,
+      price: p.price,
+      size: p.size,
+    })),
+  ...crystalBottles.slice(0, 5).reverse(),
+];
+
 export const navLinks = [
   { label: "Home", href: "/" },
   { label: "CEO", href: "/ceo" },
   { label: "Collection", href: "/collection" },
+  { label: "Track Order", href: "/track-order" },
   { label: "Contact", href: "/collection#contact" },
 ] as const;

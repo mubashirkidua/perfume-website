@@ -3,11 +3,17 @@
 import { useEffect, useRef } from "react";
 import CrystalBottle from "./CrystalBottle";
 import { usePayment } from "./PaymentProvider";
-import { crystalBottles, formatPrice } from "../data/site";
+import { useCart } from "./CartProvider";
+import { useCatalog } from "./CatalogProvider";
+import { useCurrency } from "./CurrencyProvider";
+import { crystalBottles } from "../data/site";
 
 export default function CrystalWave() {
   const { openPayment } = usePayment();
-  const bottleRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const { addItem } = useCart();
+  const { getItem } = useCatalog();
+  const { formatPrice } = useCurrency();
+  const bottleRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const pausedRef = useRef(false);
   const count = crystalBottles.length;
 
@@ -47,7 +53,7 @@ export default function CrystalWave() {
       />
       <h3 className="font-serif text-2xl text-pearl sm:text-3xl">The Crystal Wave</h3>
       <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-mist">
-        Our crystal collection rides the ocean swell — tap any bottle to order.
+        Our crystal collection rides the ocean swell — tap any bottle to order or add to bag.
       </p>
 
       <div className="relative mt-4 flex-1">
@@ -67,41 +73,73 @@ export default function CrystalWave() {
           />
         </svg>
 
-        {crystalBottles.map((bottle, i) => (
-          <button
-            key={bottle.id}
-            ref={(el) => {
-              if (el) bottleRefs.current.set(bottle.id, el);
-              else bottleRefs.current.delete(bottle.id);
-            }}
-            type="button"
-            onClick={() =>
-              openPayment({
-                id: bottle.id,
-                name: bottle.name,
-                price: bottle.price,
-                size: bottle.size,
-                image: bottle.image,
-              })
-            }
-            aria-label={`Order ${bottle.name} — complete payment`}
-            className="group/bottle absolute left-0 top-1/2 cursor-pointer will-change-transform"
-            style={{ left: `${((i + 0.5) * 100) / count}%`, zIndex: i }}
-          >
-            <CrystalBottle
-              src={bottle.image}
-              alt={`${bottle.name} — crystal perfume bottle by The Ocean Perfumes`}
-              glowClass={bottle.glow}
-              size="small"
-              spin="none"
-              float={false}
-              imageClassName="w-16 sm:w-24 lg:w-28"
-            />
-            <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-full border border-gold-300/40 bg-ocean-950/85 px-2.5 py-1 text-[11px] font-bold text-gold-gradient opacity-0 shadow-gold backdrop-blur-md transition-all duration-300 group-hover/bottle:opacity-100 max-md:hidden">
-              {formatPrice(bottle.price)}
-            </span>
-          </button>
-        ))}
+        {crystalBottles.map((bottle, i) => {
+          const live = getItem(bottle.id);
+          const price = live?.price ?? bottle.price;
+          const stock = live?.stock ?? 50;
+          const outOfStock = stock <= 0;
+
+          return (
+            <div
+              key={bottle.id}
+              ref={(el) => {
+                if (el) bottleRefs.current.set(bottle.id, el);
+                else bottleRefs.current.delete(bottle.id);
+              }}
+              className="group/bottle absolute left-0 top-1/2 flex flex-col items-center will-change-transform hover:!z-50"
+              style={{ left: `${((i + 0.5) * 100) / count}%`, zIndex: i }}
+            >
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={() =>
+                  openPayment({
+                    id: bottle.id,
+                    name: bottle.name,
+                    price,
+                    size: bottle.size,
+                    image: bottle.image,
+                  })
+                }
+                aria-label={`Order ${bottle.name} — complete payment`}
+                className="cursor-pointer disabled:cursor-not-allowed"
+              >
+                <CrystalBottle
+                  src={bottle.image}
+                  alt={`${bottle.name} — crystal perfume bottle by The Ocean Perfumes`}
+                  glowClass={bottle.glow}
+                  size="small"
+                  spin="none"
+                  float={false}
+                  imageClassName="w-16 sm:w-24 lg:w-28"
+                />
+              </button>
+
+              <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-full border border-gold-300/40 bg-ocean-950/85 px-2.5 py-1 text-[11px] font-bold text-gold-gradient opacity-0 shadow-gold backdrop-blur-md transition-all duration-300 group-hover/bottle:opacity-100 max-md:hidden">
+                {formatPrice(price)}
+              </span>
+
+              {!outOfStock && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    addItem({
+                      id: bottle.id,
+                      name: bottle.name,
+                      price,
+                      size: bottle.size,
+                      image: bottle.image,
+                    })
+                  }
+                  aria-label={`Add ${bottle.name} to bag`}
+                  className="mt-1 whitespace-nowrap rounded-full border border-gold-300/60 bg-ocean-950/90 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.12em] text-gold-200 uppercase opacity-0 shadow-gold backdrop-blur-md transition-all duration-300 hover:bg-gold-300 hover:text-ocean-950 group-hover/bottle:opacity-100 max-md:opacity-95 cursor-pointer"
+                >
+                  + Bag
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </article>
   );

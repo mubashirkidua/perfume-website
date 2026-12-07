@@ -5,12 +5,11 @@ import Button from "@/components/Button";
 import SectionHeading from "@/components/SectionHeading";
 import ProductGrid from "@/components/ProductGrid";
 import CrystalCollection from "@/components/CrystalCollection";
-import CrystalMarquee from "@/components/CrystalMarquee";
 import CrystalCarousel from "@/components/CrystalCarousel";
+import LifestyleGallery from "@/components/LifestyleGallery";
 import ContactSection from "@/components/ContactSection";
 import CTASection from "@/components/CTASection";
 import {
-  catalogBottles,
   contactLinks,
   site,
 } from "@/data/site";
@@ -197,11 +196,7 @@ export default function CollectionPage() {
 
       <CrystalCollection />
 
-      <section className="relative py-16 sm:py-20">
-        <Reveal>
-          <CrystalMarquee items={catalogBottles} direction="left-to-right" />
-        </Reveal>
-      </section>
+      <LifestyleGallery />
 
       <CTASection
         eyebrow="Ready to Order?"

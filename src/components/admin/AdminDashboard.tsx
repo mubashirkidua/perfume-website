@@ -321,6 +321,11 @@ function OrdersTable({
               <td className="px-5 py-4">
                 <p className="text-pearl">{o.customer.name}</p>
                 <p className="mt-0.5 text-xs text-mist">{o.customer.phone}</p>
+                {o.customer.email && (
+                  <p className="mt-0.5 text-xs text-gold-200/90">
+                    {o.customer.email}
+                  </p>
+                )}
                 {o.customer.address && (
                   <p className="mt-0.5 max-w-[220px] truncate text-xs text-mist/70">
                     {o.customer.address}
@@ -328,13 +333,31 @@ function OrdersTable({
                 )}
               </td>
               <td className="px-5 py-4">
-                <p className="text-pearl">
-                  {o.itemName}
-                  {o.size ? ` · ${o.size}` : ""}
-                </p>
-                <p className="mt-0.5 text-xs text-mist">
-                  qty {o.quantity} @ {formatPKR(o.itemPrice)}
-                </p>
+                {o.items && o.items.length > 1 ? (
+                  <div className="space-y-1.5">
+                    {o.items.map((line, idx) => (
+                      <div key={`${line.itemId}-${idx}`}>
+                        <p className="text-pearl">
+                          {line.itemName}
+                          {line.size ? ` · ${line.size}` : ""}
+                        </p>
+                        <p className="text-xs text-mist">
+                          qty {line.quantity} @ {formatPKR(line.itemPrice)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-pearl">
+                      {o.itemName}
+                      {o.size ? ` · ${o.size}` : ""}
+                    </p>
+                    <p className="mt-0.5 text-xs text-mist">
+                      qty {o.quantity} @ {formatPKR(o.itemPrice)}
+                    </p>
+                  </>
+                )}
               </td>
               <td className="px-5 py-4 font-semibold text-pearl">
                 {formatPKR(o.amount)}

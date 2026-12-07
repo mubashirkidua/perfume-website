@@ -5,6 +5,7 @@ import Parallax from "@/components/Parallax";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/Button";
 import SectionHeading from "@/components/SectionHeading";
+import LifestyleGallery from "@/components/LifestyleGallery";
 import CTASection from "@/components/CTASection";
 import { site } from "@/data/site";
 
@@ -169,10 +170,10 @@ export default function HomePage() {
           <Reveal className="order-2 lg:order-1">
             <div className="origin-center scale-[0.7] sm:scale-90 lg:scale-100">
               <CrystalCarousel
-                radius={270}
+                radius={230}
                 duration={24000}
-                imageClassName="w-44 sm:w-52 lg:w-60"
-                stageClassName="h-[660px] w-[660px]"
+                imageClassName="w-20 sm:w-24 lg:w-24"
+                stageClassName="h-[580px] w-[580px]"
               />
             </div>
           </Reveal>
@@ -196,6 +197,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <LifestyleGallery />
 
       <CTASection
         title="Your signature scent is waiting"

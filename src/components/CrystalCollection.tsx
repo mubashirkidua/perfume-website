@@ -1,7 +1,7 @@
 import CrystalMarquee from "./CrystalMarquee";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
-import { catalogBottles } from "../data/site";
+import { alternateCatalogBottles, catalogBottles } from "../data/site";
 
 export default function CrystalCollection() {
   return (
@@ -14,13 +14,16 @@ export default function CrystalCollection() {
         <SectionHeading
           eyebrow="The Crystal Collection"
           title="Bottles forged in crystal light"
-          description="Ten crystal-crafted flacons, each a living prism of colour. Hover to pause and explore every bottle."
+          description="Crystal-crafted flacons moving in counter-flowing ocean currents. Hover to pause and tap Order Now on any fragrance."
         />
       </div>
 
-      <div className="mt-12 sm:mt-16">
+      <div className="mt-10 space-y-6 sm:mt-14 sm:space-y-8">
         <Reveal>
-          <CrystalMarquee items={catalogBottles} />
+          <CrystalMarquee items={catalogBottles} direction="right-to-left" />
+        </Reveal>
+        <Reveal delay={120}>
+          <CrystalMarquee items={alternateCatalogBottles} direction="left-to-right" />
         </Reveal>
       </div>
     </section>

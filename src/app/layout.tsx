@@ -6,7 +6,9 @@ import Footer from "@/components/Footer";
 import StickyCTA from "@/components/StickyCTA";
 import OceanBackground from "@/components/OceanBackground";
 import PaymentProvider from "@/components/PaymentProvider";
+import CartProvider, { CartDrawer } from "@/components/CartProvider";
 import CatalogProvider from "@/components/CatalogProvider";
+import CurrencyProvider from "@/components/CurrencyProvider";
 import { site } from "@/data/site";
 import { resolveSiteUrl } from "@/lib/site-url";
 
@@ -93,12 +95,17 @@ export default function RootLayout({
     <html lang="en" className={`${playfair.variable} ${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <OceanBackground intensity="subtle" />
-        <CatalogProvider>
-          <PaymentProvider>
-            <Navbar />
-            <main className="relative z-10 flex-1">{children}</main>
-          </PaymentProvider>
-        </CatalogProvider>
+        <CurrencyProvider>
+          <CatalogProvider>
+            <CartProvider>
+              <PaymentProvider>
+                <Navbar />
+                <CartDrawer />
+                <main className="relative z-10 flex-1">{children}</main>
+              </PaymentProvider>
+            </CartProvider>
+          </CatalogProvider>
+        </CurrencyProvider>
         <Footer />
         <StickyCTA />
       </body>

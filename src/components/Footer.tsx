@@ -6,7 +6,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-ocean-950/60 backdrop-blur-xl">
+    <footer className="relative z-10 border-t border-white/15 bg-ocean-950/88 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-18">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1.2fr]">
           <div>
@@ -108,10 +108,10 @@ export default function Footer() {
 
         <div className="mt-14 border-t border-white/10 pt-7">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-[12px] tracking-[0.18em] text-mist/70 uppercase">
+            <p className="text-[12px] tracking-[0.18em] text-mist/90 uppercase">
               © {year} {site.name}. All rights reserved.
             </p>
-            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] tracking-[0.14em] text-mist/70 uppercase">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] tracking-[0.14em] text-mist/90 uppercase">
               <li>
                 <Link href="/privacy-policy" className="transition-colors duration-300 hover:text-gold-200">
                   Privacy
@@ -132,7 +132,7 @@ export default function Footer() {
           <p className="mt-5 text-center">
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.2em] text-mist/70 uppercase transition-all duration-300 hover:border-gold-300/50 hover:text-gold-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-1.5 text-[11px] font-bold tracking-[0.2em] text-mist/90 uppercase transition-all duration-300 hover:border-gold-300/50 hover:text-gold-200"
             >
               <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="4" y="10" width="16" height="10" rx="2" />
